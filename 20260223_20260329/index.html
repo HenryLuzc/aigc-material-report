@@ -1,0 +1,918 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIGC素材Top10花费分析报告</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0f1117; color: #e0e0e0; line-height: 1.6; }
+.container { max-width: 1200px; margin: 0 auto; padding: 20px; }
+h1 { text-align: center; font-size: 28px; margin: 30px 0 5px; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+.subtitle { text-align: center; color: #888; font-size: 14px; margin-bottom: 30px; }
+h2 { font-size: 22px; margin: 40px 0 20px; padding-left: 12px; border-left: 4px solid #667eea; color: #fff; }
+h4 { font-size: 16px; margin-bottom: 12px; color: #b0b0b0; }
+.summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 30px; }
+.summary-card { background: linear-gradient(135deg, #1a1d2e, #252840); border-radius: 12px; padding: 20px; text-align: center; border: 1px solid #2a2d45; }
+.summary-card .num { font-size: 28px; font-weight: 700; color: #667eea; }
+.summary-card .label { font-size: 13px; color: #888; margin-top: 4px; }
+.card { background: #1a1d2e; border-radius: 12px; margin-bottom: 20px; overflow: hidden; border: 1px solid #2a2d45; transition: border-color 0.3s; }
+.card:hover { border-color: #667eea; }
+.card-header { display: flex; align-items: center; gap: 12px; padding: 16px 20px; background: linear-gradient(135deg, #1e2235, #252840); }
+.rank { background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-weight: 700; font-size: 16px; padding: 4px 12px; border-radius: 20px; }
+.card-header h3 { font-size: 16px; color: #e0e0e0; flex: 1; }
+.app-badge { font-size: 11px; color: #888; background: #12141f; padding: 2px 10px; border-radius: 10px; border: 1px solid #2a2d45; }
+.card-body { display: flex; gap: 20px; padding: 16px 20px; flex-wrap: wrap; }
+.card-media { flex: 0 0 280px; position: relative; }
+.card-media img { width: 100%; border-radius: 8px; aspect-ratio: 9/16; object-fit: cover; }
+.play-btn { display: block; text-align: center; margin-top: 8px; padding: 6px; background: #667eea; color: #fff; text-decoration: none; border-radius: 6px; font-size: 13px; }
+.play-btn:hover { background: #764ba2; }
+.card-metrics { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; align-content: start; }
+.metric { background: #12141f; border-radius: 8px; padding: 10px 12px; text-align: center; }
+.metric-label { display: block; font-size: 12px; color: #888; }
+.metric-value { display: block; font-size: 18px; font-weight: 600; color: #e0e0e0; margin-top: 2px; }
+.metric-value.cost { color: #f5a623; }
+.metric-value.good { color: #4cd964; }
+.metric-value.ok { color: #f5a623; }
+.metric-value.bad { color: #ff6b6b; }
+.card-desc { padding: 12px 20px; font-size: 14px; color: #aaa; border-top: 1px solid #2a2d45; line-height: 1.7; }
+.desc-label { display: inline-block; background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 4px; margin-right: 8px; vertical-align: middle; letter-spacing: 1px; }
+.card-sw { padding: 10px 20px; border-top: 1px solid #2a2d45; display: flex; gap: 16px; flex-wrap: wrap; }
+.sw-group { display: flex; align-items: flex-start; gap: 6px; flex: 1; min-width: 250px; }
+.sw-icon { font-size: 14px; padding-top: 3px; flex-shrink: 0; }
+.sw-icon.sw-good { color: #4cd964; }
+.sw-icon.sw-warn { color: #f5a623; }
+.sw-list { display: flex; flex-direction: column; gap: 4px; }
+.sw-item { font-size: 13px; padding: 4px 10px; border-radius: 6px; }
+.sw-good-item { background: #1a3a2a; color: #7de89a; border-left: 3px solid #4cd964; }
+.sw-warn-item { background: #3a2a1a; color: #f5c76b; border-left: 3px solid #f5a623; }
+.card-tags { padding: 12px 20px; border-top: 1px solid #2a2d45; }
+.tag-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+.tag-dim { font-size: 11px; color: #667eea; background: rgba(102,126,234,0.1); min-width: 70px; padding: 3px 8px; border-radius: 4px; flex-shrink: 0; text-align: center; font-weight: 500; border: 1px solid rgba(102,126,234,0.2); }
+.tag-list { display: flex; flex-wrap: wrap; gap: 4px; }
+.tag { background: #252840; color: #b0b0e0; font-size: 12px; padding: 3px 10px; border-radius: 12px; border: 1px solid #3a3d55; white-space: nowrap; }
+.tag-good { background: #1a3a2a; color: #4cd964; border-color: #2a5a3a; }
+.tag-warn { background: #3a2a1a; color: #f5a623; border-color: #5a3a2a; }
+.freq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 24px; }
+.freq-section { background: #1a1d2e; border-radius: 12px; padding: 20px; border: 1px solid #2a2d45; }
+.freq-bar-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.freq-label { font-size: 12px; color: #aaa; min-width: 120px; text-align: right; flex-shrink: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.freq-bar-bg { flex: 1; background: #12141f; border-radius: 4px; height: 22px; overflow: hidden; }
+.freq-bar { background: linear-gradient(90deg, #667eea, #764ba2); height: 100%; border-radius: 4px; font-size: 11px; color: #fff; line-height: 22px; padding-left: 8px; min-width: 24px; transition: width 0.5s; }
+.insight-section { background: #1a1d2e; border-radius: 12px; padding: 20px; border: 1px solid #2a2d45; margin-bottom: 20px; }
+.insight-row { display: flex; align-items: flex-start; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+.insight-label { font-size: 13px; color: #888; min-width: 80px; padding-top: 4px; flex-shrink: 0; }
+.rec-box { background: #1a1d2e; border-radius: 12px; padding: 20px; border: 1px solid #667eea; margin-bottom: 20px; }
+.rec-box h4 { color: #667eea; margin-bottom: 12px; }
+.rec-box ol, .rec-box ul { padding-left: 20px; }
+.rec-box li { margin-bottom: 10px; font-size: 14px; color: #ccc; }
+.rec-box strong { color: #e0e0e0; }
+.warn { color: #f5a623; }
+@media (max-width: 768px) {
+  .card-body { flex-direction: column; }
+  .card-media { flex: none; width: 100%; }
+  .card-metrics { grid-template-columns: repeat(2, 1fr); }
+  .freq-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>AIGC素材Top10花费分析报告</h1>
+<p class="subtitle">2026-03-23 ~ 2026-03-29 | 按广告花费排序 | 共10个素材</p>
+
+<h2>数据总览</h2>
+<div class="summary-grid">
+  <div class="summary-card"><div class="num">¥276,360.42</div><div class="label">总花费</div></div>
+  <div class="summary-card"><div class="num">497.3万</div><div class="label">总展现</div></div>
+  <div class="summary-card"><div class="num">11.04%</div><div class="label">平均累计ROI</div></div>
+  <div class="summary-card"><div class="num">¥92.18</div><div class="label">平均激活成本</div></div>
+</div>
+
+<h2>素材详情</h2>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#1</span>
+      <h3>100245AI组混剪一分没花-2S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/5863eb6efcc5f4152d7c5cd897d1dffb.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100245AI组混剪一分没花-2S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/5863eb6efcc5f4152d7c5cd897d1dffb.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥179,674.56</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">3,772,273</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">0.71%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">1603</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥112.09</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">2159</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥83.22</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value good">4.26%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value good">21.1%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用经典的'炫装展示→来源揭秘→过程演示→结果震撼'四段式叙事结构，精准瞄准回合制MMO老玩家群体。开篇以PC端录屏展示高属性装备和华丽坐骑，制造'大佬既视感'；随后用'全是免费挖宝挖出来的'反转钩子打破用户的付费预期，强化零氪获取的核心卖点。中段通过微信小程序入口引导和角色创建画面降低进入门槛，再以挖宝实录展示光柱爆发、太极熊坐骑、朱雀神兽等稀有奖励，用高爆率的视觉冲击持续刺激。结尾以Lv.130满装角色和'这不比辛辛苦苦刷道强多了'的对比话术完成价值锚定，引导目标用户产生'不花钱也能变强'的转化心理，整体以零氪诱惑和爆率惊喜为双核驱动。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">完整呈现'免费获取→挖宝过程→爆出稀有→战力飙升'的全链路爽感，转化逻辑清晰且有说服力</span><span class="sw-item sw-good-item">先用PC端屏幕录制展示高价值装备属性（风火游龙枪、天衣），再揭示'全是免费挖宝挖出来的'，形成强烈的认知反转和零氪诱惑</span><span class="sw-item sw-good-item">奖励爆发画面多光柱齐飞、神兽坐骑同屏展示，视觉冲击力强，精准刺激回合制玩家的收集欲望</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">素材混合了PC端录屏和手机端画面，画质和UI风格不统一，可能引发用户对实际游戏体验的疑虑和信任感下降</span><span class="sw-item sw-warn-item">整体时长偏长且信息密度高，中间微信小程序引导页面插入略显突兀，可能导致中途流失率偏高</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">屏幕录制</span><span class="tag">游戏内录屏</span><span class="tag">混合剪辑</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">惊喜爽快</span><span class="tag">炫耀满足</span><span class="tag">轻松休闲</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">青蓝色调</span><span class="tag">暖黄高光</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">玩家炫耀</span><span class="tag">数值震撼</span><span class="tag">免费获取全过程展示</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">稀缺爆率惊喜</span><span class="tag">社交攀比</span><span class="tag">好奇悬念</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝开箱</span><span class="tag">装备展示</span><span class="tag">坐骑收集</span><span class="tag">神兽养成</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">梦幻西游情怀玩家</span><span class="tag">零氪休闲党</span><span class="tag">挖宝爱好者</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">福利满满</span><span class="tag">高爆率诱惑</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">微信小程序搜索</span><span class="tag">即刻开玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">快速跳切展示奖励</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">UI面板特写</span><span class="tag">居中主体</span><span class="tag">多帧奖励爆发</span><span class="tag">角色全身展示</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">古代城镇主城</span><span class="tag">雪地挖宝场景</span><span class="tag">海底迷宫副本</span><span class="tag">蓬莱仙岛</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#2</span>
+      <h3>100345智投组混剪挖出元灵逆袭-S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/9708c0644a92474eff3ab94dd4521f4b.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100345智投组混剪挖出元灵逆袭-S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/9708c0644a92474eff3ab94dd4521f4b.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥31,633.74</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">123,975</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">0.34%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">118</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥268.08</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">159</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥198.95</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value ok">1.63%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value good">10.52%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用'社区真实口碑+游戏实录爽点展示'的经典买量结构，面向微信小游戏生态中的回合制MMO怀旧玩家和零氪休闲用户。开篇以玩家社区帖子截图（1019小时老玩家零氪出稀有坐骑）建立信任锚点，随后通过角色创建→仙境挂机挖矿→开箱金光爆发→装备面板战力576万→排行榜登顶的完整爽感链路，层层递进刺激用户的成长欲和攀比心。核心钩子为'零氪也能出金'的诱惑叙事，配合'畅销榜第4名'的权威标签和'太爽了'的情绪渲染，降低付费焦虑同时激发尝试欲。不足在于后段画面重复度过高，且缺少明确转化CTA，整体转化闭环尚需优化。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">开篇用真实社区帖子截图（已玩1019小时的玩家晒零氪出太极熊坐骑）作为口碑背书，极大增强可信度和代入感，降低用户防御心理</span><span class="sw-item sw-good-item">完整展示从创建角色→挂机挖矿→开箱爆金光→装备面板战力飙升→排行榜第一的全链路爽感递进，转化逻辑清晰且层层叠加刺激</span><span class="sw-item sw-good-item">反复使用金色爆发特效和战力数值576万的视觉冲击，配合'这感觉太爽了'等情绪文案，精准击中回合制玩家的数值成长欲望</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">后半段多帧画面高度重复（人物面板+金色特效截图出现6次以上），节奏拖沓易导致用户中途流失，建议精简或替换为更多差异化玩法展示</span><span class="sw-item sw-warn-item">缺少明确的终端CTA引导（如'微信搜索道友来挖宝'或点击按钮），用户看完后转化路径不够清晰，可能影响最终点击转化率</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">屏幕录制</span><span class="tag">游戏实录</span><span class="tag">社区口碑截图</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">轻松爽快</span><span class="tag">惊喜炫耀</span><span class="tag">零氪激励</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">仙境青蓝</span><span class="tag">暖黄特效光</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">玩家炫耀</span><span class="tag">数值震撼</span><span class="tag">零氪逆袭</span><span class="tag">社区口碑背书</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">社交攀比</span><span class="tag">好奇悬念</span><span class="tag">稀缺惊喜</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝开箱</span><span class="tag">坐骑收集</span><span class="tag">角色创建</span><span class="tag">挂机挖矿</span><span class="tag">装备强化</span><span class="tag">排行榜竞争</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">零氪休闲党</span><span class="tag">梦幻西游怀旧玩家</span><span class="tag">微信小游戏用户</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">经典怀旧</span><span class="tag">福利满满</span><span class="tag">轻松挂机</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">微信搜索即玩</span><span class="tag">小游戏直接开玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">快速跳切展示爽点</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">社区帖子截图开场</span><span class="tag">UI面板特写</span><span class="tag">全屏特效爆发</span><span class="tag">排行榜展示</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">昆仑云海仙境</span><span class="tag">竹林矿洞</span><span class="tag">终南山场景</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#3</span>
+      <h3>100103AI组重绘转职选法水-S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/84ac47f83dcae00640d9a3bf7a76d6e2.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100103AI组重绘转职选法水-S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/84ac47f83dcae00640d9a3bf7a76d6e2.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥18,286.69</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">193,982</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">0.53%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">149</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥122.73</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">225</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥81.27</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value good">2.5%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value ok">9.18%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用'短剧反转+玩法递进展示'的复合叙事策略。开篇以凤凰山门派内斗的短剧场景制造悬念——小师妹被大弟子月水寒下令除掉后魂归阎王殿，阎王以'转世去小程序版本挖宝'为转折点，巧妙完成从剧情到产品的导流。中段依次展示转职系统（力水/法水双路线）、自动挖宝玩法、神兽疆良召唤（成长420、物伤52648的数值刺激），以及回合制群战的高伤害视觉冲击。尾帧以水墨风品牌画面收束，强调'不用下载点击即玩'的小程序轻量优势。目标用户为对回合制MMO有认知的老玩家及追求碎片化挂机体验的休闲用户，核心转化逻辑为：剧情好奇→重生爽感→数值震撼→零门槛引导点击。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">叙事链路完整：以'小师妹被大弟子除掉→阎王殿审判→转世重生到小程序版本'的短剧反转作为开场钩子，巧妙将剧情与产品导流结合，用户代入感强</span><span class="sw-item sw-good-item">玩法展示层层递进：从转职选择→挖宝获取道具→召唤神兽疆良→实战高伤害数值，形成完整的'成长爽感'链条，数值震撼（74558伤害）直击回合制玩家心理</span><span class="sw-item sw-good-item">小程序轻量化卖点突出：结尾'不用下载点击即玩'配合'挂机免费领藏宝图'的利益点，精准降低用户决策门槛</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">短剧段落与游戏实录段落画风差异较大，前半段类CG演绎与后半段真实游戏UI录屏之间缺乏视觉过渡，可能造成用户预期落差</span><span class="sw-item sw-warn-item">信息密度偏高，14帧涵盖剧情+转职+挖宝+神兽+战斗+品牌展示，节奏略显仓促，核心卖点（如神兽系统）停留时间不足，可能影响记忆点留存</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">3D渲染</span><span class="tag">游戏内录屏</span><span class="tag">短剧叙事混剪</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">轻松搞笑</span><span class="tag">热血激昂</span><span class="tag">奇幻冒险</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">冷蓝调</span><span class="tag">水墨青绿</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">短剧反转</span><span class="tag">数值震撼</span><span class="tag">重生逆袭</span><span class="tag">玩法展示递进</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">好奇悬念</span><span class="tag">零氪诱惑</span><span class="tag">重生爽感</span><span class="tag">稀缺神兽诱惑</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝开箱</span><span class="tag">回合制战斗</span><span class="tag">属性转职</span><span class="tag">神兽召唤</span><span class="tag">背包道具系统</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">休闲挂机党</span><span class="tag">小程序轻度用户</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">经典怀旧</span><span class="tag">轻量即玩</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">小程序即刻开玩</span><span class="tag">不用下载点击即玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">快速跳切</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">居中主体</span><span class="tag">UI面板特写</span><span class="tag">战斗全景俯视</span><span class="tag">分屏转职选择</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">仙山云海天宫</span><span class="tag">阎王殿地府</span><span class="tag">五龙窟洞穴</span><span class="tag">水墨仙境</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#4</span>
+      <h3>39715经典地图-2H</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/f10e7e55c30d1af8e115c32bbcc8ad42.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="39715经典地图-2H" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/f10e7e55c30d1af8e115c32bbcc8ad42.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥8,872.48</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">197,852</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">3.18%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">414</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥21.43</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">249</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥35.63</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value good">8.22%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value good">30.43%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该视频采用固定三段分屏框架结构，左侧为仙山品牌展示区，右侧为核心CTA'不用下载点击即玩'，中间区域进行内容轮播。创意策略围绕'零门槛+挂机挖宝'双核心卖点展开，先以仙侠美女立绘吸引注意力，再通过真实登录界面建立产品可信度，随后用竹林、洞窟、海岸、城镇等多场景轮播暗示游戏内容丰富度，最后以武将全身立绘收尾强化角色吸引力。目标用户定位为30-45岁有页游经历的休闲男性玩家，核心转化逻辑为：通过'不用下载'降低决策门槛，用'挂机挖三天胜过苦修百年'的利益承诺消除时间投入顾虑，以经典回合制标签唤起情怀认同，最终引导即时点击体验。整体策略偏向低成本获量的效率型素材。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">三段分屏固定框架设计极具辨识度，左右两侧品牌元素与CTA常驻画面，中间内容持续轮播，确保用户在任意时刻截屏都能看到游戏名称和核心卖点'不用下载点击即玩'，信息传达效率极高</span><span class="sw-item sw-good-item">'苦修百年终成仙，不如挂机挖三天'文案精准击中目标用户痛点，用对比修辞将传统回合制的肝度焦虑转化为挂机轻松的卖点，同时'挖宝'主题贯穿始终形成记忆锚点</span><span class="sw-item sw-good-item">中间画面从角色立绘→登录界面→多场景轮播→角色全身展示，形成完整的认知链路：先用美术吸引注意→展示真实游戏界面建立信任→多场景暗示内容丰富→角色展示强化代入感</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">中间登录界面和多场景轮播段落节奏过于平缓，缺乏战斗画面或开箱爆装等高刺激性内容，对于追求视觉冲击的用户群体可能难以维持观看时长，建议在场景轮播中穿插战斗特效或挖宝开箱的高光瞬间</span><span class="sw-item sw-warn-item">整体素材过度依赖静态画面切换，缺乏动态游戏实操演示和数值反馈展示，用户难以直观感受'挖宝'核心玩法的趣味性和收益感，转化说服力有待加强</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">2D立绘展示</span><span class="tag">游戏实录画面</span><span class="tag">分屏拼接排版</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">仙气飘逸</span><span class="tag">轻松休闲</span><span class="tag">古韵悠然</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">暖橙色</span><span class="tag">青翠绿</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">场景巡游展示</span><span class="tag">角色立绘吸引</span><span class="tag">玩法界面直展</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">即时满足</span><span class="tag">好奇悬念</span><span class="tag">低门槛引诱</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝寻宝</span><span class="tag">回合制战斗</span><span class="tag">挂机放置</span><span class="tag">多场景探索</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">休闲挂机党</span><span class="tag">轻度页游用户</span><span class="tag">中年男性玩家</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">经典怀旧</span><span class="tag">轻松无负担</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">即刻开玩</span><span class="tag">免下载页游引流</span><span class="tag">点击即玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">平稳叙事</span><span class="tag">循环轮播展示</span><span class="tag">渐进场景递进</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">三段分屏布局</span><span class="tag">左右品牌框架固定</span><span class="tag">中间内容轮播切换</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">仙山云海</span><span class="tag">古代城镇</span><span class="tag">竹林幽径</span><span class="tag">洞窟秘境</span><span class="tag">热带海岸</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#5</span>
+      <h3>100366智投组钓鱼开头-5S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/e64ea1166ce4b5b6f2bea533881a2e7e.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100366智投组钓鱼开头-5S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/e64ea1166ce4b5b6f2bea533881a2e7e.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥7,185.56</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">100,436</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">1.23%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">51</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥140.89</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">56</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥128.31</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value bad">0.68%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value bad">2.09%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材是一支面向30+回合制老玩家的怀旧向情感营销视频，采用'真人实拍情感铺垫→生活痛点共鸣→游戏内爽感展示'三段式结构。开场以湖畔钓鱼的悠闲真人画面配合'回不到过去'的怀旧文案切入，精准唤起梦幻西游老玩家的童年情怀；中段通过2006vs2026年代对比强化IP认同，并直击目标用户'工作累、家庭压力大、熬不过年轻人'的现实痛点；后段转入游戏实录，以神兽疆良、特级藏宝图爆屏、满屏掉落等确定性回报画面作为情绪释放口，核心传递'在这里你的成功是确定的'这一价值主张。整体策略以情感共鸣降低防御，以确定性回报驱动转化，目标将微信小程序定位为老玩家的低门槛回归入口。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">开场用真人钓鱼实拍搭配怀旧文案精准击中30+回合制老玩家的情感软肋，'小时候最想要的'瞬间唤起梦幻西游童年记忆，降低广告防御心理</span><span class="sw-item sw-good-item">中段精准挖掘目标用户生活痛点（年纪大熬不过年轻人、家庭压力重），再用游戏内确定性回报（藏宝图爆屏、神兽掉落）作为情绪出口，转化逻辑完整且有说服力</span><span class="sw-item sw-good-item">2006vs2026年代对比图强化IP传承感，同时暗示小程序版本为经典的延续而非山寨，有效建立信任感</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">视频整体偏长且文字信息量过大，中后段连续多屏UI面板展示节奏偏平，容易在中段流失非核心用户，建议精简宠物展示环节保留1-2个高光即可</span><span class="sw-item sw-warn-item">CTA引导较弱，仅以'小程序只是途径'一笔带过，缺少明确的搜索关键词或扫码入口，可能影响最终转化率</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">实拍+屏幕录制混剪</span><span class="tag">游戏内录屏</span><span class="tag">年代对比图</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">怀旧感伤</span><span class="tag">轻松休闲</span><span class="tag">成就满足</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">自然绿色系</span><span class="tag">古风青铜色</span><span class="tag">金色特效光</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">情怀回忆</span><span class="tag">生活痛点共鸣</span><span class="tag">数值震撼</span><span class="tag">玩家炫耀</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">怀旧共鸣</span><span class="tag">零氪诱惑</span><span class="tag">逃避现实</span><span class="tag">确定性回报</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">宠物养成</span><span class="tag">挖宝开箱</span><span class="tag">回合制战斗</span><span class="tag">装备展示</span><span class="tag">藏宝图系统</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">梦幻西游怀旧用户</span><span class="tag">30+上班族</span><span class="tag">休闲刷道玩家</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">经典怀旧</span><span class="tag">零氪友好</span><span class="tag">轻松减压</span><span class="tag">确定性回报</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">微信小程序入口</span><span class="tag">即刻开玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">情感铺垫转游戏展示</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">第一人称实拍开场</span><span class="tag">分屏年代对比</span><span class="tag">UI面板特写</span><span class="tag">掉落爆屏</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">户外湖畔钓鱼</span><span class="tag">游戏仙侠洞穴</span><span class="tag">古代城镇</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#6</span>
+      <h3>100149AI组邀请函-H</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/ca33948d2467321af08c07d13f9c8072.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100149AI组邀请函-H" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/ca33948d2467321af08c07d13f9c8072.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥7,176.16</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">192,073</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">5.94%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">1464</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥4.9</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">725</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥9.9</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value good">3.32%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value good">10.35%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材以仿古卷轴邀请函开场，采用官方道歉回归的叙事策略，营造诚意感与仪式感，精准瞄准回合制手游流失玩家。中段通过图鉴系统逐一展示雷煌、幽玄、疆良、朱雀、白果儿等多只高战力宠物的属性面板，以百万级战力数值和丰富的宠物品类（元灵/神兽/变异）刺激玩家收集欲与数值追求。全程反复强化'不用下载点击即玩''没有氪金套路''挂机免费领藏宝图'等核心利益点，定位零氪休闲小程序用户群体，通过降低使用门槛和消除付费焦虑实现转化。整体采用左侧场景+中间UI面板+右侧广告语的分屏布局，节奏平稳但略显冗长，适合信息流场景中对回合制挖宝题材有兴趣的目标人群。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">以'邀请函+道歉信'形式开场，制造官方诚意感和回归仪式感，有效唤醒流失玩家情感共鸣</span><span class="sw-item sw-good-item">连续展示多只高战力宠物属性面板，用百万级战力数值和丰富的宠物种类（元灵/神兽/变异）直观刺激收集欲和数值追求</span><span class="sw-item sw-good-item">反复强调'不用下载点击即玩''没有氪金套路''藏宝图拿到手软'，精准打消小程序游戏用户的下载成本顾虑和付费焦虑，降低转化门槛</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">宠物属性面板展示时间过长且形式重复，连续6只宠物逐个切换容易造成审美疲劳，中段留存率可能偏低</span><span class="sw-item sw-warn-item">缺乏实际战斗画面或挖宝玩法的动态演示，纯UI截图展示难以传递游戏的核心趣味体验，说服力不足</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">屏幕录制</span><span class="tag">2D手绘立绘</span><span class="tag">卷轴邀请函动效</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">诚意回归</span><span class="tag">轻松休闲</span><span class="tag">收集满足感</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">暗绿色UI</span><span class="tag">中国红点缀</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">官方道歉回归</span><span class="tag">数值震撼</span><span class="tag">宠物图鉴炫耀</span><span class="tag">零氪承诺</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">怀旧共鸣</span><span class="tag">稀缺紧迫</span><span class="tag">收集欲望</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">宠物养成</span><span class="tag">挖宝开箱</span><span class="tag">图鉴收集</span><span class="tag">宠物属性展示</span><span class="tag">挂机放置</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">梦幻西游怀旧玩家</span><span class="tag">零氪休闲玩家</span><span class="tag">小程序轻度用户</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">福利满满</span><span class="tag">诚意回归</span><span class="tag">经典怀旧</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">小程序即刻开玩</span><span class="tag">不用下载点击即玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">逐一展示递进</span><span class="tag">平稳叙事</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">卷轴信件开场</span><span class="tag">UI面板特写</span><span class="tag">分屏左右布局</span><span class="tag">宠物属性逐个展示</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">仙山云海</span><span class="tag">天墉城古风场景</span><span class="tag">云端平台</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#7</span>
+      <h3>100296智投组组队骨气-2S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/1f967210b3dce873e20d7525cf2307c0.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100296智投组组队骨气-2S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/1f967210b3dce873e20d7525cf2307c0.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥6,842.21</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">145,312</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">3.5%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">884</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥7.74</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">509</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥13.44</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value good">5.14%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value good">17.8%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用高品质3D CG短剧+游戏实录的混剪结构，以回合制游戏中经典的'组队招人'社交场景为切入点。前半段通过'海盗队伍招金系、挂机领奖就离队'的吐槽剧情，精准还原老玩家日常痛点，引发怀旧共鸣与情感认同。中段通过角色互动制造轻松氛围并自然引出游戏核心卖点——'不肝不氪'的挖宝玩法。后半段切换至游戏实录，展示打怪掉宝图、挖出神兽坐骑的完整收益链路，以可视化的数值回报刺激转化欲望。目标人群为25-40岁回合制MMO老玩家及休闲挂机偏好用户，核心转化逻辑为'社交情怀唤醒→零氪友好承诺→即时收益展示→免下载低门槛入口'四步递进。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">以'组队招人被嫌弃'的社交痛点切入，精准触达回合制老玩家情感记忆，代入感极强</span><span class="sw-item sw-good-item">短剧CG品质精良，角色表情生动，3D渲染质感高于同类素材，有效提升品牌信任度</span><span class="sw-item sw-good-item">从短剧情境自然过渡到游戏实录展示挖宝→掉宝图→开出神兽的完整收益链路，转化逻辑清晰且具利益驱动力</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">短剧部分占比过长（约12帧中8帧为CG剧情），实际游戏画面展示较晚，可能导致非目标用户提前流失</span><span class="sw-item sw-warn-item">底部'不用下载 点击即玩'CTA全程常驻但缺乏动态变化和紧迫感设计，未使用限时福利等稀缺性钩子强化即时转化</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">3D渲染CG动画</span><span class="tag">游戏实录混剪</span><span class="tag">短剧叙事</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">轻松搞笑</span><span class="tag">社交归属感</span><span class="tag">休闲惬意</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">暖红色调</span><span class="tag">仙境青白</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">短剧反转</span><span class="tag">社交痛点共鸣</span><span class="tag">玩家日常吐槽</span><span class="tag">玩法利益展示</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">社交攀比</span><span class="tag">怀旧共鸣</span><span class="tag">好奇悬念</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">组队挖宝</span><span class="tag">宝图掉落</span><span class="tag">神兽坐骑获取</span><span class="tag">回合制战斗</span><span class="tag">挂机挖矿</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">梦幻西游怀旧群体</span><span class="tag">休闲挂机党</span><span class="tag">零氪轻度玩家</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">不肝不氪</span><span class="tag">经典怀旧</span><span class="tag">社交轻松</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">即刻开玩</span><span class="tag">点击即玩免下载</span><span class="tag">组队申请按钮</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进叙事</span><span class="tag">短剧引入转实录</span><span class="tag">前慢后快</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">上下三段式分屏</span><span class="tag">CG动画居中叙事</span><span class="tag">底部CTA常驻</span><span class="tag">游戏UI实录展示</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">仙山云海</span><span class="tag">古风室内厅堂</span><span class="tag">野外挖宝场景</span><span class="tag">五龙窟副本</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#8</span>
+      <h3>100189AI组现在长大了-S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/5910fc81ab5abd04f88f3be069911352.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100189AI组现在长大了-S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/5910fc81ab5abd04f88f3be069911352.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥6,002.86</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">40,652</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">2.46%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">154</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥38.98</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">134</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥44.8</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value bad">0.31%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value bad">2.13%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用情怀共鸣+痛点切入+爽感验证的经典三段式叙事结构，精准瞄准25-40岁回合制网游老玩家群体。开篇以'小时候最渴望拥有的'唤起梦幻西游类游戏的童年记忆，随即用'年纪大熬不过小年轻''家庭压力重重'等现实痛点文案制造强烈身份认同，再以'小程序是刷道玩家新的港湾'提出解决方案。中段通过宠物属性面板、神兽展示建立游戏品质感，后段以藏宝图挖宝爆屏、神兽掉落等高密度奖励画面制造爽感高潮。收尾以'让你成为自己的主角''不用下载点击即玩'完成情感升华与低门槛转化引导。整体策略以情感钩子降低决策门槛，以零氪获得感驱动点击转化，是典型的小程序回合制游戏买量套路。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">精准锁定中年回合制老玩家痛点，用'年纪大熬不过小年轻''家庭压力重重'等文案制造强烈情感共鸣，降低心理防线</span><span class="sw-item sw-good-item">叙事链路完整：从怀旧情怀引入→现实痛点共鸣→小程序解决方案→挖宝爆装爽感→角色成长炫耀，转化逻辑层层递进</span><span class="sw-item sw-good-item">藏宝图挖宝爆屏画面视觉冲击力强，神兽疆良、超级神兽丹等稀有奖励密集展示，营造强烈获得感和零氪也能出货的暗示</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">素材时长偏长且截图帧数多，前半段情感铺垫节奏较慢，可能导致中途流失率偏高，建议压缩前置痛点部分加速进入游戏实录画面</span><span class="sw-item sw-warn-item">两款游戏画面混用（伙伴系统为一款游戏，宠物属性和挖宝为另一款风格），视觉一致性不足，可能让敏感用户产生货不对板的疑虑</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">屏幕录制</span><span class="tag">游戏实录混剪</span><span class="tag">字幕口播风格</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">怀旧感伤</span><span class="tag">热血成就感</span><span class="tag">轻松休闲</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">暗绿古风</span><span class="tag">紫蓝仙境色</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">情怀回忆</span><span class="tag">痛点共鸣</span><span class="tag">数值震撼</span><span class="tag">玩家炫耀</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">怀旧共鸣</span><span class="tag">零氪诱惑</span><span class="tag">身份认同</span><span class="tag">成就满足</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">伙伴养成</span><span class="tag">宠物培养</span><span class="tag">挖宝开箱</span><span class="tag">回合制战斗</span><span class="tag">藏宝图挖宝</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">中年休闲玩家</span><span class="tag">梦幻西游怀旧党</span><span class="tag">零氪刷道玩家</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">经典怀旧</span><span class="tag">休闲挂机</span><span class="tag">福利满满</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">小程序即刻开玩</span><span class="tag">不用下载点击即玩</span><span class="tag">挂机免费领藏宝图</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">情感铺垫到爽点爆发</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">UI面板特写</span><span class="tag">居中主体展示</span><span class="tag">分屏角色对比</span><span class="tag">战利品爆屏</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">古代城镇天墉城</span><span class="tag">海底迷宫</span><span class="tag">仙山云海</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#9</span>
+      <h3>100370智投组试玩游戏开头-S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/6f4973add4c9237122283906e485dd79.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="100370智投组试玩游戏开头-S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/6f4973add4c9237122283906e485dd79.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥5,925.58</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">97,271</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">0.98%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">56</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥105.81</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">70</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥84.65</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value ok">1.05%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value ok">6.57%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材是一支针对回合制仙侠手游（疑似梦幻西游类微信小程序游戏）的买量视频，核心策略为「零氪挖宝→数值暴涨→装备炫耀」三段式叙事。开篇以Lv.50低等级角色属性面板切入，通过连续升级展示数值指数级膨胀（气血9843→156788），制造强烈视觉冲击。中段引入挖宝玩法，强调「免费藏宝图」「自动挖宝」，降低付费门槛认知，配合神兽朱雀、太极熊坐骑、九天玄女守护等稀有掉落，刺激收集欲。结尾以满级满装角色+城镇骑乘展示完成终极幻想呈现。目标用户为30-45岁回合制老玩家，利用零氪诱惑+数值攀比+怀旧情怀三重钩子驱动转化，引导至微信小程序入口。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">采用三阶段数值递进（50级→75级→107级），通过属性面板的直观对比制造强烈的成长冲击感，气血从9843飙升至156788，法力从15374到280492，数值膨胀极具说服力</span><span class="sw-item sw-good-item">挖宝开箱环节设计精妙，从小程序入口→藏宝图→自动挖宝→神兽坐骑掉落，完整展示零氪获取稀有道具的闭环路径，降低用户付费顾虑</span><span class="sw-item sw-good-item">结尾用Lv.130全身装备展示+白虎坐骑的高品质画面收尾，配合'这不比辛辛苦苦刷道强多了'的对比话术，精准戳中怕肝玩家的痛点</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">素材时长偏长、信息量过载，属性面板反复展示容易导致非核心用户中途流失，建议精简为两段对比即可</span><span class="sw-item sw-warn-item">微信小程序引导页面过于简陋，仅一闪而过，转化入口不够突出，可能影响实际搜索转化率</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">游戏内录屏</span><span class="tag">UI面板实录</span><span class="tag">特效合成展示</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">爽快刺激</span><span class="tag">数值膨胀满足</span><span class="tag">福利惊喜</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">暗绿背景</span><span class="tag">红蓝属性条</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">数值震撼对比</span><span class="tag">零氪逆袭炫耀</span><span class="tag">挖宝开箱惊喜</span><span class="tag">成长蜕变展示</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">零氪诱惑</span><span class="tag">数值膨胀快感</span><span class="tag">好奇悬念</span><span class="tag">社交攀比</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝开箱</span><span class="tag">角色属性成长</span><span class="tag">神兽坐骑收集</span><span class="tag">装备养成展示</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">回合制老玩家</span><span class="tag">梦幻西游情怀玩家</span><span class="tag">零氪休闲玩家</span><span class="tag">数值养成爱好者</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">福利满满</span><span class="tag">轻松暴富感</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">微信小程序搜索</span><span class="tag">即刻开玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">渐进高潮</span><span class="tag">快速跳切升级</span><span class="tag">数值递进震撼</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">属性面板特写</span><span class="tag">居中角色展示</span><span class="tag">掉落物环绕排列</span><span class="tag">前后数值对比</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">仙山瀑布场景</span><span class="tag">雪山挖宝场地</span><span class="tag">海底迷宫副本</span><span class="tag">古代天墉城</span></div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="rank">#10</span>
+      <h3>38515AI组挖宝爽到尖叫-2S</h3>
+      <span class="app-badge">道友来挖宝</span>
+    </div>
+    <div class="card-body">
+      <div class="card-media">
+        <img src="https://ossads.leiting.com/videos/e78c099114e272d4821b8328db22d770.mp4?x-oss-process=video/snapshot,t_3000,f_jpg" alt="38515AI组挖宝爽到尖叫-2S" loading="lazy" onerror="this.style.display='none'"/>
+        <a href="https://ossads.leiting.com/videos/e78c099114e272d4821b8328db22d770.mp4" target="_blank" class="play-btn">&#9654; 播放视频</a>
+      </div>
+      <div class="card-metrics">
+        <div class="metric"><span class="metric-label">花费</span><span class="metric-value cost">¥4,760.58</span></div>
+        <div class="metric"><span class="metric-label">展现</span><span class="metric-value">109,306</span></div>
+        <div class="metric"><span class="metric-label">点击率</span><span class="metric-value">0.91%</span></div>
+        <div class="metric"><span class="metric-label">激活</span><span class="metric-value">48</span></div>
+        <div class="metric"><span class="metric-label">激活成本</span><span class="metric-value">¥99.18</span></div>
+        <div class="metric"><span class="metric-label">新增</span><span class="metric-value">50</span></div>
+        <div class="metric"><span class="metric-label">新增成本</span><span class="metric-value">¥95.21</span></div>
+        <div class="metric"><span class="metric-label">1日ROI</span><span class="metric-value bad">0.24%</span></div>
+        <div class="metric"><span class="metric-label">累计ROI</span><span class="metric-value bad">0.25%</span></div>
+      </div>
+    </div>
+    <div class="card-desc"><span class="desc-label">策略分析</span>该素材采用经典的'梗图钩子+游戏实录+福利轰炸+品牌收尾'四段式结构，面向微信小游戏生态中的休闲挂机用户群体。开头借用旱獭尖叫网络梗与'挖宝'主题强关联，制造趣味悬念拦截滑动；中段通过App图标展示→角色创建→挂机奖励满屏藏宝图→特级藏宝图弹窗→回合制战斗的递进展示，构建从零门槛入场到丰厚回报的完整心理预期链；全程反复强化'不用下载、点击即玩、挂机免费领'三大核心卖点，精准打击零氪白嫖心理。转化逻辑清晰：低门槛准入（无需下载）→高回报预期（大量藏宝图）→即时行动号召（点击即玩），适配小游戏买量场景的短决策链路。</div>
+    <div class="card-sw">
+      <div class="sw-group"><span class="sw-icon sw-good">&#10003;</span><div class="sw-list"><span class="sw-item sw-good-item">开头用旱獭尖叫梗配合'挖宝爽到尖叫'文案，强关联性制造趣味钩子，3秒内有效拦截用户停留</span><span class="sw-item sw-good-item">反复强调'不用下载''点击即玩'降低用户决策门槛，配合挂机免费领藏宝图的福利承诺，转化链路清晰且阻力极低</span><span class="sw-item sw-good-item">藏宝图奖励面板满屏x30的视觉冲击+特级藏宝图弹窗+战斗画面的三段式递进，从福利到玩法完整展示游戏核心循环</span></div></div>
+      <div class="sw-group"><span class="sw-icon sw-warn">&#9888;</span><div class="sw-list"><span class="sw-item sw-warn-item">结尾重复5帧几乎相同的品牌定版画面，节奏拖沓易导致后半段跳出率上升，建议精简为1-2帧并增加倒计时或限时福利紧迫感</span><span class="sw-item sw-warn-item">素材整体偏重福利堆砌，战斗画面仅一帧且信息密度高，玩法差异化卖点不突出，对非回合制玩家吸引力有限</span></div></div>
+    </div>
+    <div class="card-tags">
+      <div class="tag-row"><span class="tag-dim">视觉风格</span><div class="tag-list"><span class="tag">网络梗开头</span><span class="tag">屏幕录制</span><span class="tag">游戏实录混剪</span><span class="tag">2D立绘+2.5D战斗</span></div></div><div class="tag-row"><span class="tag-dim">情绪基调</span><div class="tag-list"><span class="tag">轻松搞笑</span><span class="tag">福利刺激</span><span class="tag">爽感满满</span></div></div><div class="tag-row"><span class="tag-dim">色彩倾向</span><div class="tag-list"><span class="tag">金色系</span><span class="tag">水墨青绿</span><span class="tag">暗色游戏UI</span><span class="tag">暖金特效</span></div></div><div class="tag-row"><span class="tag-dim">叙事方式</span><div class="tag-list"><span class="tag">梗图引入→玩法展示→福利轰炸→品牌收尾</span><span class="tag">数值震撼</span><span class="tag">白嫖诱惑</span></div></div><div class="tag-row"><span class="tag-dim">钩子类型</span><div class="tag-list"><span class="tag">好奇悬念</span><span class="tag">零氪诱惑</span><span class="tag">稀缺福利</span><span class="tag">无门槛引诱</span></div></div><div class="tag-row"><span class="tag-dim">玩法展示</span><div class="tag-list"><span class="tag">挖宝开箱</span><span class="tag">挂机收益</span><span class="tag">藏宝图系统</span><span class="tag">回合制战斗</span><span class="tag">召唤令收集</span></div></div><div class="tag-row"><span class="tag-dim">目标受众</span><div class="tag-list"><span class="tag">休闲挂机玩家</span><span class="tag">回合制老玩家</span><span class="tag">零氪白嫖党</span><span class="tag">微信小游戏用户</span></div></div><div class="tag-row"><span class="tag-dim">品牌调性</span><div class="tag-list"><span class="tag">零氪友好</span><span class="tag">福利满满</span><span class="tag">轻度休闲</span><span class="tag">即开即玩</span></div></div><div class="tag-row"><span class="tag-dim">CTA类型</span><div class="tag-list"><span class="tag">点击即玩</span><span class="tag">无需下载引导</span><span class="tag">即刻开玩</span></div></div><div class="tag-row"><span class="tag-dim">节奏</span><div class="tag-list"><span class="tag">快速跳切</span><span class="tag">渐进高潮</span><span class="tag">重复强化结尾</span></div></div><div class="tag-row"><span class="tag-dim">构图方式</span><div class="tag-list"><span class="tag">梗图前置吸睛</span><span class="tag">UI面板特写</span><span class="tag">奖励弹窗展示</span><span class="tag">战斗场景全景</span><span class="tag">品牌结尾定版</span></div></div><div class="tag-row"><span class="tag-dim">场景环境</span><div class="tag-list"><span class="tag">高山草甸实拍</span><span class="tag">仙山云海</span><span class="tag">古风副本场景</span></div></div>
+    </div>
+  </div>
+
+<h2>多维标签分布</h2>
+<div class="freq-grid">
+
+  <div class="freq-section">
+    <h4>视觉风格</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">屏幕录制</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">5</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">游戏内录屏</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:80%">4</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">游戏实录混剪</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:60%">3</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">混合剪辑</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">游戏实录</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">社区口碑截图</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">3D渲染</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">短剧叙事混剪</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>情绪基调</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松休闲</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">5</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松搞笑</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:60%">3</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">怀旧感伤</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:40%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">惊喜爽快</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">炫耀满足</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松爽快</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">惊喜炫耀</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪激励</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>色彩倾向</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">金色系</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">9</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">水墨青绿</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:22%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">青蓝色调</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">暖黄高光</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">仙境青蓝</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">暖黄特效光</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">冷蓝调</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">暖橙色</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:11%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>叙事方式</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">数值震撼</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">7</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">玩家炫耀</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:57%">4</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">短剧反转</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:29%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">情怀回忆</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:29%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">免费获取全过程展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪逆袭</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">社区口碑背书</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">重生逆袭</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>钩子类型</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪诱惑</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">10</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">好奇悬念</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:70%">7</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">社交攀比</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:40%">4</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">怀旧共鸣</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:40%">4</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">稀缺爆率惊喜</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">稀缺惊喜</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">重生爽感</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">稀缺神兽诱惑</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>玩法展示</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">挖宝开箱</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">8</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">回合制战斗</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:75%">6</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">装备展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">坐骑收集</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">挂机挖矿</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">挂机放置</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">宠物养成</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">藏宝图系统</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>目标受众</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">回合制老玩家</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">10</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">休闲挂机党</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:30%">3</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">梦幻西游情怀玩家</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪休闲党</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">梦幻西游怀旧玩家</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">微信小游戏用户</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">小程序轻度用户</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪休闲玩家</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">2</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>品牌调性</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">零氪友好</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">10</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">经典怀旧</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:70%">7</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">福利满满</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:60%">6</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">高爆率诱惑</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松挂机</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻量即玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松无负担</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">轻松减压</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:10%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>CTA类型</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">即刻开玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">6</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">小程序即刻开玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:50%">3</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">不用下载点击即玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:50%">3</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">微信小程序搜索</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:33%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">点击即玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:33%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">微信搜索即玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:17%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">小游戏直接开玩</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:17%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">免下载页游引流</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:17%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>节奏</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">渐进高潮</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">8</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">快速跳切</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">平稳叙事</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:25%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">快速跳切展示奖励</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:13%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">快速跳切展示爽点</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:13%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">循环轮播展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:13%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">渐进场景递进</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:13%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">情感铺垫转游戏展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:13%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>构图方式</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">UI面板特写</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">7</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">居中主体</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:29%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">多帧奖励爆发</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">角色全身展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">社区帖子截图开场</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">全屏特效爆发</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">排行榜展示</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">战斗全景俯视</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:14%">1</div></div>
+        </div>
+    </div>
+  </div>
+
+  <div class="freq-section">
+    <h4>场景环境</h4>
+    <div class="freq-bars">
+      
+        <div class="freq-bar-row">
+          <span class="freq-label">仙山云海</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:100%">5</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">海底迷宫副本</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:40%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">古代城镇</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:40%">2</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">古代城镇主城</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">雪地挖宝场景</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">蓬莱仙岛</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">昆仑云海仙境</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+        <div class="freq-bar-row">
+          <span class="freq-label">竹林矿洞</span>
+          <div class="freq-bar-bg"><div class="freq-bar" style="width:20%">1</div></div>
+        </div>
+    </div>
+  </div>
+</div>
+
+<h2>ROI对比分析</h2>
+<div class="insight-section">
+  <h4>高ROI素材共性（累计ROI ≥ 5%，共7个）</h4>
+  <div class="insight-row"><span class="insight-label">视觉风格</span><span class="tag tag-good">屏幕录制 (3/7)</span><span class="tag tag-good">游戏内录屏 (3/7)</span></div><div class="insight-row"><span class="insight-label">情绪基调</span><span class="tag tag-good">轻松休闲 (3/7)</span></div><div class="insight-row"><span class="insight-label">色彩倾向</span><span class="tag tag-good">金色系 (7/7)</span></div><div class="insight-row"><span class="insight-label">叙事方式</span><span class="tag tag-good">数值震撼 (4/7)</span></div><div class="insight-row"><span class="insight-label">钩子类型</span><span class="tag tag-good">零氪诱惑 (7/7)</span><span class="tag tag-good">好奇悬念 (6/7)</span><span class="tag tag-good">社交攀比 (4/7)</span></div><div class="insight-row"><span class="insight-label">玩法展示</span><span class="tag tag-good">挖宝开箱 (5/7)</span><span class="tag tag-good">回合制战斗 (3/7)</span></div><div class="insight-row"><span class="insight-label">目标受众</span><span class="tag tag-good">回合制老玩家 (7/7)</span><span class="tag tag-good">休闲挂机党 (3/7)</span></div><div class="insight-row"><span class="insight-label">品牌调性</span><span class="tag tag-good">零氪友好 (7/7)</span><span class="tag tag-good">经典怀旧 (5/7)</span><span class="tag tag-good">福利满满 (4/7)</span></div><div class="insight-row"><span class="insight-label">CTA类型</span><span class="tag tag-good">即刻开玩 (4/7)</span></div><div class="insight-row"><span class="insight-label">节奏</span><span class="tag tag-good">渐进高潮 (5/7)</span></div><div class="insight-row"><span class="insight-label">构图方式</span><span class="tag tag-good">UI面板特写 (4/7)</span></div><div class="insight-row"><span class="insight-label">场景环境</span><span class="tag tag-good">仙山云海 (3/7)</span></div>
+</div>
+<div class="insight-section">
+  <h4>低ROI素材共性（累计ROI < 5%，共3个）</h4>
+  <div class="insight-row"><span class="insight-label">视觉风格</span><span class="tag tag-warn">屏幕录制 (2/3)</span><span class="tag tag-warn">游戏实录混剪 (2/3)</span></div><div class="insight-row"><span class="insight-label">情绪基调</span><span class="tag tag-warn">怀旧感伤 (2/3)</span><span class="tag tag-warn">轻松休闲 (2/3)</span></div><div class="insight-row"><span class="insight-label">色彩倾向</span><span class="tag tag-warn">金色系 (2/3)</span></div><div class="insight-row"><span class="insight-label">叙事方式</span><span class="tag tag-warn">数值震撼 (3/3)</span><span class="tag tag-warn">情怀回忆 (2/3)</span><span class="tag tag-warn">玩家炫耀 (2/3)</span></div><div class="insight-row"><span class="insight-label">钩子类型</span><span class="tag tag-warn">零氪诱惑 (3/3)</span><span class="tag tag-warn">怀旧共鸣 (2/3)</span></div><div class="insight-row"><span class="insight-label">玩法展示</span><span class="tag tag-warn">挖宝开箱 (3/3)</span><span class="tag tag-warn">回合制战斗 (3/3)</span><span class="tag tag-warn">藏宝图系统 (2/3)</span></div><div class="insight-row"><span class="insight-label">目标受众</span><span class="tag tag-warn">回合制老玩家 (3/3)</span></div><div class="insight-row"><span class="insight-label">品牌调性</span><span class="tag tag-warn">零氪友好 (3/3)</span><span class="tag tag-warn">福利满满 (2/3)</span><span class="tag tag-warn">经典怀旧 (2/3)</span></div><div class="insight-row"><span class="insight-label">CTA类型</span><span class="tag tag-warn">即刻开玩 (2/3)</span></div><div class="insight-row"><span class="insight-label">节奏</span><span class="tag tag-warn">渐进高潮 (3/3)</span></div><div class="insight-row"><span class="insight-label">构图方式</span><span class="tag tag-warn">UI面板特写 (3/3)</span></div><div class="insight-row"><span class="insight-label">场景环境</span><span class="tag tag-warn">仙山云海 (2/3)</span></div>
+</div>
+
+<h2>优化建议与迭代方向</h2>
+<div class="rec-box">
+  <h4>基于数据分析的创意迭代建议：</h4>
+  <ol><li><strong>复用最强ROI素材的核心框架</strong>：#1 39715经典地图-2H（累计ROI 30.43%）采用「场景巡游展示」叙事搭配「零氪诱惑」+「即时满足」钩子，建议以此为模板批量替换展示内容（坐骑、宠物、装备等），每周产出3-5条变体。</li>
+    <li><strong>深挖高CTR素材的吸量优势</strong>：100149AI组邀请函-H（CTR 5.94%）远超平均水平，且激活成本仅¥4.9。建议提取其视觉风格和CTA模式，应用到更多素材中。</li>
+    <li><strong>优化低ROI素材的转化环节</strong>：38515AI组挖宝爽到尖叫-2S：1日ROI极低（0.24%），付费转化差；100366智投组钓鱼开头-5S：激活成本过高（¥140.89）。<span class="warn">建议在吸量段（前5秒）之后补充15-30秒的核心玩法/付费点展示，过滤低质量用户。</span></li>
+    <li><strong>保持视觉风格多样性</strong>：高ROI素材的视觉风格以「屏幕录制」「游戏内录屏」为主，但也应定期测试新风格方向（如实拍短剧、纯AI生成、像素风等），避免素材同质化导致受众疲劳。</li></ol>
+</div>
+
+</div>
+</body>
+</html>
